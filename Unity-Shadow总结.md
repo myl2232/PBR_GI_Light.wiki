@@ -31,15 +31,15 @@ Welcome to the PBR_GI_Light wiki!
         JobDataGuardian::ScheduleJobGuarded(shadowHeader.prepareShadowMapsFence, PrepareShadowMapsJob, headerPtr);
 2. **PrepareShadowMapsJob:(主要是准备ShadowCaster)：**
 
-     *Prepares the shadowmap header* 
+     Prepares the shadowmap header 
+    
+     Culls the directional cascades 
      
-     *Culls the directional cascades* 
-     
-     *Calculates the shadow matrices* 
+     Calculates the shadow matrices 
 
-     split划分规则：1x1,2x1,2x2  shadowHeader.dirData.cascadeCount=0(不开启csm)     
-     SetupDirectionalLightShadowCamera(..., const MinMaxAABB& casterBounds, ShadowCascadeInfo& outCascade)--<非常庞杂，需要仔细研读>
-     MultiplyMatrices4x4(&texMatrix, &cascade.shadowMatrix, &outShadowMatrices[splitIndex]);
+         split划分规则：1x1,2x1,2x2  shadowHeader.dirData.cascadeCount=0(不开启csm)     
+         SetupDirectionalLightShadowCamera(..., const MinMaxAABB& casterBounds, ShadowCascadeInfo& outCascade)--<非常庞杂，需要仔细研读>
+         MultiplyMatrices4x4(&texMatrix, &cascade.shadowMatrix, &outShadowMatrices[splitIndex]);
      
       **Do initial light placement:**
        
