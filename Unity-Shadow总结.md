@@ -74,3 +74,18 @@ Welcome to the PBR_GI_Light wiki!
      关于 ShadowMapJob(...)：
      
      最后，只有在ProjectSettings的Graphic Settings开启了cascade shadow，才会启动下一阶段CollectShadows。
+
+* ### 关于实时阴影
+1. 有一个关键的shader变量_LightShadowData，Light组件开启Realtime Shadows就能看到它的意义： 
+       
+       ForwardShaderRenderLoop::CollectShadows(...)
+       ---ForwardShaderRenderLoop::SetLightShadowProps(...)
+   Strength属性存放于_LightShadowData.x = 1 - Strength;
+       
+       (_LightShadowData).y = camera.GetFar() / shadowDistance;
+       const float shadowStartFade = shadowSphereRange - shadowDistance * kShadowFadeRange;
+       const float shadowFadeInvLen = 1.0f / (shadowSphereRange - shadowStartFade);
+       (_LightShadowData).z = shadowFadeInvLen;
+       (_LightShadowData).w = -shadowStartFade * shadowFadeInvLen;
+
+   最终调用RenderTexture* ComputeScreenSpaceShadowMap(...)，返回生成的screenShadowMap，过程中根据相机空间画了一个远平面的QUAD，赋值于shadowCachingData.shadowMap，储存在ForwardShaderRenderLoop::m_Context.m_ShadowCache。
