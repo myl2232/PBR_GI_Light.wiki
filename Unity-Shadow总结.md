@@ -155,3 +155,15 @@ Welcome to the PBR_GI_Light wiki!
 
 * ### TierSettings具有决定意义，如GetGraphicsSettings().GetTierSettings().useCascadedShadowMaps，只有为true才能使用QualitySettings.shadowCascades。
 * ### SetupObjectLightmaps(*renderLoop.m_LightmapSettings, rs.lightmapIndex, passContext)------设定各项shadow keyword
+* ### 一项优化：烘焙阴影也受RealtimeShadow Strength调整的影响：
+
+          inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
+          {
+              .....
+              // Base pass with Lightmap support is responsible for handling ShadowMask / blending here for performance reason
+              #if defined(HANDLE_SHADOWS_BLENDING_IN_GI)
+                  half bakedAtten = saturate(UnitySampleBakedOcclusion(data.lightmapUV.xy, data.worldPos))+_LightShadowData.x;
+                ...
+              #endif
+              .....
+           }
