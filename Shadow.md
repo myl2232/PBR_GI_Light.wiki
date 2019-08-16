@@ -1,7 +1,7 @@
 
 ## Unity Shadow
 #### 阴影有烘焙和实时两种，即ShadowMap和ShadowMask。移动设备上大部分是静态烘焙阴影，角色（尤其是主角）一般都用实时阴影。针对平行光投射阴影，分为Hard和Soft(pcf)两种，主要区别在于采样范围和方式。
-* ### SHADOWS_SCREEN是是否接受投影的关键。在引擎层面，Opaque和Alphatest队列的对象都会开启这个关键字，而Transparent队列则会关闭。UnitySampleShadowmap(注意大写首字母！)是针对点光和spotlight的阴影计算，而unitySampleShadow则是针对开启SHADOWS_SCREEN的情况，即平行主光。
+* ### SHADOWS_SCREEN是是否接受投影的关键。在引擎层面，Opaque和Alphatest队列的对象都会开启这个关键字，而Transparent队列则会关闭。UnitySampleShadowmap(注意大写首字母！)是针对点光和spotlight的阴影计算，而unitySampleShadow则是针对开启SHADOWS_SCREEN的情况，即平行主光。另外在实时阴影层面，静态物体occlusion使用shadowmask，动态或其他对象使用light probe volume。而且阴影是可以带有颜色的，纯粹的黑色阴影实际很少。阴影暗部可进行补光（Baked light, 如守望先锋）
         阴影的作用通过UNITY_SHADOW_ATTENUATION(...)施加在渲染对象上。
         UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
         {
