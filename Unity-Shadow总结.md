@@ -72,3 +72,5 @@ Welcome to the PBR_GI_Light wiki!
          InvokeLightCommandBufferAllowAdd(shadowHeader.sharedLight, kRenderLightEvent_AfterShadowMapPass...)
          
      关于 ShadowMapJob(...)：
+     
+     最后，只有在ProjectSettings的Graphic Settings开启了cascade shadow，才会启动下一阶段CollectShadows。
