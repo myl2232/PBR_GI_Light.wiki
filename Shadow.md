@@ -77,7 +77,22 @@
 
 * ### 关于实时阴影
 1. 有一个关键的shader变量_LightShadowData，Light组件开启Realtime Shadows就能看到它的意义： 
-       
+    
+  各个通道含义如下：
+      
+      // R = 1-strength
+      // G = 1.0 / shadowDistance
+      // B = 1.0 / (shadowDistance - shadowStartFade)
+      // A = -shadowStartFade / (shadowDistance - shadowStartFade)
+    
+  理论上点光源或spotlight最终的shadow来自shadowmap和shaowmask的最小的那个(shadowMask/subtructive),或lerp插值(RealtimeShadow/DistanceShadow)
+
+      // Used by both the forward and the deferred rendering path
+      half UnityMixRealtimeAndBakedShadows(half realtimeShadowAttenuation, half bakedShadowAttenuation, half fade)
+      {...}
+    
+  默认开启LIGHTMAP_SHADOW_MIXING
+
        ForwardShaderRenderLoop::CollectShadows(...)
        ---ForwardShaderRenderLoop::SetLightShadowProps(...)
    Strength属性存放于_LightShadowData.x = 1 - Strength;
