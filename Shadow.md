@@ -65,7 +65,7 @@
          PrepareHeadersForShadowJobs(jobs, jobCountPerSplit, splitCount, shadowHeader, passContext, shadowMap);
          <准备"(ShadowMapJobHeaderScratch** jobs)",即具备shadowcaster的对象>
          
-    终于到了ShadowMapJob：
+    终于到了ShadowMapJob：调用RenderCasters(...)，处理shadowHeader.casterParts。
 
          InvokeLightCommandBufferAllowAdd(shadowHeader.sharedLight, kRenderLightEvent_BeforeShadowMapPass...)
          device.ExecuteAsync(jobCountPerSplit[splitIndex], ShadowMapJob,(GfxDeviceAsyncCommand::ArgScratch**)nextJobBatch, header, shadowHeader.prepareShadowMapsFence);
