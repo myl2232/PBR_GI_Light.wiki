@@ -107,7 +107,8 @@
 
    已经开启shadowmap和realtimeShadow的情况下，在shader层面，<UnityGI_Base> 混合了shadowmask（data.atten）, 以及shadowmap（bakedAtten，经由shadowmap采样得到），最终的阴影效果如下：
    
-    **data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));**
+       data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
+
 2. 对于实时阴影的HardShadow和SoftShadow，在Internal-ScreenSpaceShadows.shader当中有明确区分。
    
        HardShadow => fixed shadow = UNITY_SAMPLE_SHADOW(_ShadowMapTexture, shadowCoord);
