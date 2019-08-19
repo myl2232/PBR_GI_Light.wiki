@@ -65,13 +65,13 @@
          PrepareHeadersForShadowJobs(jobs, jobCountPerSplit, splitCount, shadowHeader, passContext, shadowMap);
          <准备"(ShadowMapJobHeaderScratch** jobs)",即具备shadowcaster的对象>
          
-    终于到了ShadowMapJob：调用RenderCasters(...)，处理shadowHeader.casterParts。
+    终于到了ShadowMapJob
 
          InvokeLightCommandBufferAllowAdd(shadowHeader.sharedLight, kRenderLightEvent_BeforeShadowMapPass...)
          device.ExecuteAsync(jobCountPerSplit[splitIndex], ShadowMapJob,(GfxDeviceAsyncCommand::ArgScratch**)nextJobBatch, header, shadowHeader.prepareShadowMapsFence);
          InvokeLightCommandBufferAllowAdd(shadowHeader.sharedLight, kRenderLightEvent_AfterShadowMapPass...)
          
-     关于 ShadowMapJob(...)：
+     关于 ShadowMapJob(...)：调用RenderCasters(...)，处理shadowHeader.casterParts。
      
      最后，只有在ProjectSettings的Graphic Settings开启了cascade shadow，才会启动下一阶段CollectShadows。
 
