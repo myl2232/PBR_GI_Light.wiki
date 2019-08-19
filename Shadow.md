@@ -17,7 +17,7 @@
 
     平行光&透视视图才可用cascade shadow map(PSSM), 不开启CSM时则splitCount=1, 主要工作就是填充shadowHeader，如.dirData
 
-       generare caster queue-->BeginRenderQueueExtraction()
+       generate caster queue-->BeginRenderQueueExtraction()
        shadowHeader.depthFormat = settings.prefer32BitShadowMaps ? kDepthFormatMin24bits_Stencil : kDepthFormatMin16bits_NoStencil;
        enum DepthBufferFormat
        {
