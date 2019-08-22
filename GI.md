@@ -1,4 +1,4 @@
-1. #### LIGHTMAP_ON vs DYNAMICLIGHTMAP_ON
+* #### LIGHTMAP_ON vs DYNAMICLIGHTMAP_ON
 
        struct UnityGIInput
        {
@@ -37,7 +37,7 @@
           UnityGI o_gi;
           o_gi.indirect.diffuse= SubtractMainLightWithRealtimeAttenuationFromLightmap (..)
 
-2. #### IBL的主要体现：
+* #### IBL的主要体现：
 
        inline half3 UnityGI_IndirectSpecular(UnityGIInput data, half occlusion, Unity_GlossyEnvironmentData glossIn)
        {
@@ -45,7 +45,7 @@
            half3 env0 = Unity_GlossyEnvironment (UNITY_PASS_TEXCUBE(unity_SpecCube0), data.probeHDR[0], glossIn);
        }
 
-3. #### 一些全局贴图的位置：
+* #### 一些全局贴图的位置：
    GfxDeviceObjects.h定义了一些的全局贴图，如IBL需要的全局高光，可以在枚举中看到它们的含义：
 
        enum BuiltinPerRendererTexture
@@ -117,8 +117,8 @@
        "unity_SpecCube1",                  \
        "unity_ProbeVolumeSH"               \
 
-3. #### 动态lightmap，C++中的位置：RenderQueue.cpp
+* #### 动态lightmap，C++中的位置：RenderQueue.cpp
 
        static void SetupRealtimeLightmaps(const SharedLightmapSettingsData& lightmapper, UInt32 lightmapIndex, ShaderPassContext& passContext)
 
-4. #### 
+* #### normalWorld在GI中用到两处，一个是球协光照，一个是dir lightmap，参见Unity_GI(..)
