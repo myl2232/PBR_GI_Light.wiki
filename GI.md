@@ -130,6 +130,10 @@
 
     Shadowmask ：图中，烘焙间接光照和阴影。生成Lightmap-0_comp_light和Lightmap-0_comp_shadowmask。
 
-    Subtractive ：图右，烘焙直接光照、间接光照和阴影。也只有一张Lightmap-0_comp_light，只不过是减去了主光源的光照图。
+    Subtractive ：图右，烘焙直接光照、间接光照和阴影。也只有一张Lightmap-0_comp_light，只不过是减去了主光源的光照图。如下图
 
     (引用自https://www.zhihu.com/people/shi-xin-fo/activities)
+
+   ![lightmap_subtract](https://github.com/myl2232/PBR_GI_Light/blob/master/image/Lightmap-0_comp_light%20-%20subtract.png)
+
+
