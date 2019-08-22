@@ -123,13 +123,13 @@
 
 * #### normalWorld在GI中用到两处，一个是球协光照，一个是dir lightmap，参见Unity_GI(..)
 * #### 最终的光照计算总结的好啊：(Diffuse + Specular) * shadow + (IndirectDiffuse + IndirectSpecular) * AO;
-* #### Mixed Lighting烘焙模式
+* #### Mixed Lighting烘焙模式: 使用混合光照可以理解为间接光照、直接光照、阴影之间进行混合。
     ![MixLighting Mode](https://github.com/myl2232/PBR_GI_Light/blob/master/image/MixLighting%20Mode.jpg)
     
-    Baked Indirect ：图左，只烘焙间接光照。
+    Baked Indirect ：图左，只烘焙间接光照。只生成一张Lightmap-0_comp_light图。
 
-    Shadowmask ：图中，烘焙间接光照和阴影。
+    Shadowmask ：图中，烘焙间接光照和阴影。生成Lightmap-0_comp_light和Lightmap-0_comp_shadowmask。
 
-    Subtractive ：图右，烘焙直接光照、间接光照和阴影。
+    Subtractive ：图右，烘焙直接光照、间接光照和阴影。也只有一张Lightmap-0_comp_light，只不过是减去了主光源的光照图。
 
     (引用自https://www.zhihu.com/people/shi-xin-fo/activities)
