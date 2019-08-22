@@ -125,3 +125,11 @@
 * #### 最终的光照计算总结的好啊：(Diffuse + Specular) * shadow + (IndirectDiffuse + IndirectSpecular) * AO;
 * #### Mixed Lighting烘焙模式
     ![MixLighting Mode](https://github.com/myl2232/PBR_GI_Light/blob/master/image/MixLighting%20Mode.jpg)
+    
+    Baked Indirect ：图左，只烘焙间接光照。
+
+    Shadowmask ：图中，烘焙间接光照和阴影。
+
+    Subtractive ：图右，烘焙直接光照、间接光照和阴影。
+
+    (引用自https://www.zhihu.com/people/shi-xin-fo/activities)
