@@ -123,3 +123,5 @@
 
 * #### normalWorld在GI中用到两处，一个是球协光照，一个是dir lightmap，参见Unity_GI(..)
 * #### 最终的光照计算总结的好啊：(Diffuse + Specular) * shadow + (IndirectDiffuse + IndirectSpecular) * AO;
+* #### Mixed Lighting烘焙模式
+    ![MixLighting Mode](Mixed Lighting烘焙模式)
