@@ -1,4 +1,4 @@
-1. ### LIGHTMAP_ON vs DYNAMICLIGHTMAP_ON
+1. #### LIGHTMAP_ON vs DYNAMICLIGHTMAP_ON
 
        struct UnityGIInput
        {
@@ -20,7 +20,7 @@
 
     在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
 
-     然后是GI：
+    然后是GI：
      
          inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
  
@@ -29,4 +29,88 @@
          UnityGI o_gi;
          o_gi.indirect.diffuse= SubtractMainLightWithRealtimeAttenuationFromLightmap (..)
 
-2. ###
+2. #### IBL的主要体现：
+
+       inline half3 UnityGI_IndirectSpecular(UnityGIInput data, half occlusion, Unity_GlossyEnvironmentData glossIn)
+       {
+           ...
+           half3 env0 = Unity_GlossyEnvironment (UNITY_PASS_TEXCUBE(unity_SpecCube0), data.probeHDR[0], glossIn);
+       }
+
+3. #### 一些全局贴图的位置：
+   GfxDeviceObjects.h定义了一些的全局贴图，如IBL需要的全局高光，可以在枚举中看到它们的含义：
+
+       enum BuiltinPerRendererTexture
+       {
+           kLightMapRealTime,
+           kLightMapRealTimeDir,
+           kLightMapBaked,
+           kLightMapBakedDir,
+           kProbeProxyVolume,
+           kSpecularCube1,
+           kSpecularCube2,
+           kBuiltInTextureCountMax
+       };
+   
+   BuiltinShaderProgramsName.h定义了所有的全局环境贴图，如下：(以及全局变换矩阵，vec4变量等)
+ 
+       enum BuiltinShaderTexEnvParam
+       {
+          kShaderTexEnvWhite = 0,
+          kShaderTexEnvBlack,
+          kShaderTexEnvRed,
+          kShaderTexEnvGray,
+          kShaderTexEnvGrey, // TODO: synonims
+          kShaderTexEnvGrayscaleRamp,
+          kShaderTexEnvGreyscaleRamp, // TODO: synonims
+          kShaderTexEnvBump,
+          kShaderTexEnvBlackCube,
+          kShaderTexEnvLightmap,
+          kShaderTexEnvUnityLightmapLight,
+          kShaderTexEnvUnityLightmapDir,
+          kShaderTexEnvUnityShadowMask,
+          kShaderTexEnvUnityDynamicLightmap,
+          kShaderTexEnvUnityDynamicDirectionality,
+          kShaderTexEnvUnityDynamicNormal,
+          kShaderTexEnvDitherMaskLOD,
+          kShaderTexEnvDitherMaskLOD2D,
+          kShaderTexEnvRandomRotation,
+          kShaderTexEnvNHxRoughness,
+          kShaderTexEnvSpecCube,
+          kShaderTexEnvSpecCube1,
+          kShaderTexEnvProbeVolumeSH,
+          kShaderTexEnvCount
+       };
+       
+   如kShaderTexEnvSpecCube就是用于shader中的unity_SpecCube0，用于在UnityGI_IndirectSpecular中计算IBL间接高光。在C++中可以在ReflectionProbeCache.cpp中看到生成过程。它们在shader中的名字由下面的宏定义：
+
+       #define BUILTIN_SHADER_PARAMS_TEXENVS   \
+       "white",                            \
+       "black",                            \
+       "red",                              \
+       "gray",                             \
+       "grey",                             \
+       "grayscaleRamp",                    \
+       "greyscaleRamp",                    \
+       "bump",                             \
+       "blackCube",                        \
+       "lightmap",                         \
+       "unity_Lightmap",                   \
+       "unity_LightmapInd",                \
+       "unity_ShadowMask",         \
+       "unity_DynamicLightmap",            \
+       "unity_DynamicDirectionality",      \
+       "unity_DynamicNormal",              \
+       "_DitherMaskLOD",                   \
+       "_DitherMaskLOD2D",                 \
+       "unity_RandomRotation16",           \
+       "unity_NHxRoughness",               \
+       "unity_SpecCube0",                  \
+       "unity_SpecCube1",                  \
+       "unity_ProbeVolumeSH"               \
+
+3. #### 动态lightmap，C++中的位置：RenderQueue.cpp
+
+       static void SetupRealtimeLightmaps(const SharedLightmapSettingsData& lightmapper, UInt32 lightmapIndex, ShaderPassContext& passContext)
+
+4. #### 
