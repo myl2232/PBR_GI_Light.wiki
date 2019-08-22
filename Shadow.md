@@ -1,13 +1,13 @@
 
 ## Unity Shadow
 #### 阴影有烘焙和实时两种，即ShadowMap和ShadowMask。移动设备上大部分是静态烘焙阴影，角色（尤其是主角）一般都用实时阴影。针对平行光投射阴影，分为Hard和Soft(pcf)两种，主要区别在于采样范围和方式。
-* ### SHADOWS_SCREEN是是否接受投影的关键。在引擎层面，Opaque和Alphatest队列的对象都会开启这个关键字，而Transparent队列则会关闭。UnitySampleShadowmap(注意大写首字母！)是针对点光和spotlight的阴影计算，而unitySampleShadow则是针对开启SHADOWS_SCREEN的情况，即平行主光。另外在实时阴影层面，静态物体occlusion使用shadowmask，动态或其他对象使用light probe volume。而且阴影是可以带有颜色的，纯粹的黑色阴影实际很少。阴影暗部可进行补光（Baked light, 如守望先锋）
+* #### SHADOWS_SCREEN是是否接受投影的关键。在引擎层面，Opaque和Alphatest队列的对象都会开启这个关键字，而Transparent队列则会关闭。UnitySampleShadowmap(注意大写首字母！)是针对点光和spotlight的阴影计算，而unitySampleShadow则是针对开启SHADOWS_SCREEN的情况，即平行主光。另外在实时阴影层面，静态物体occlusion使用shadowmask，动态或其他对象使用light probe volume。而且阴影是可以带有颜色的，纯粹的黑色阴影实际很少。阴影暗部可进行补光（Baked light, 如守望先锋）
         阴影的作用通过UNITY_SHADOW_ATTENUATION(...)施加在渲染对象上。
         UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
         {
            o_gi.light.color *= data.atten;
         } 
-* ### 观察堆栈：
+* #### 观察堆栈：
 1. **渲染之前的准备工作：**
 
        ForwardShaderRenderLoop::PrepareShadowMaps()
@@ -75,7 +75,7 @@
      
      最后，只有在ProjectSettings的Graphic Settings开启了cascade shadow，才会启动下一阶段CollectShadows。
 
-* ### 关于实时阴影
+* #### 关于实时阴影
 1. 有一个关键的shader变量_LightShadowData，Light组件开启Realtime Shadows就能看到它的意义： 
     
   各个通道含义如下：
@@ -117,7 +117,7 @@
 
    即Strength在最终shadow中的作用是：Shadow(即attenuation) = (1-Strength) * (1 - SampleShadow) + SampleShadow; 
 
-* ### ShadowMap的size：(qualityShift来自QualitySettings的Shadows->Shadow Resolution)
+* #### ShadowMap的size：(qualityShift来自QualitySettings的Shadows->Shadow Resolution)
 
       /* shadow quality (0 = best, larger numbers worse)*/
       qualityShift = kQSShadowResolutionCount - 1 - lightShadowResolution;//4-1-resolution
@@ -132,7 +132,7 @@
       mapSize = NextPowerOfTwo(int(viewSize * kMultDir));
       mapSize >>= qualityShift;
        
-* ### QualitySettings的传值过程：ShadowCulling.cpp
+* #### QualitySettings的传值过程：ShadowCulling.cpp
 
           void SetupShadowCullData(const ScriptableCullingParameters& cameraPropertiesParam, 
                             const ShaderReplaceData& shaderReplaceData, 
@@ -170,9 +170,9 @@
 
   如果投影方式不是kShadowProjCloseFit，则采用cullData.useSphereCulling，使用此函数获取的阴影半径并存入cullData.shadowCullRadius，否则直接使用设置的shadowDistance。
 
-* ### TierSettings具有决定意义，如GetGraphicsSettings().GetTierSettings().useCascadedShadowMaps，只有为true才能使用QualitySettings.shadowCascades。同时，CSM在移动平台被限制为只有一个cascade，即等同于没有开启。
-* ### SetupObjectLightmaps(*renderLoop.m_LightmapSettings, rs.lightmapIndex, passContext)------设定各项shadow keyword
-* ### 一项优化：烘焙阴影也受RealtimeShadow Strength调整的影响：
+* #### TierSettings具有决定意义，如GetGraphicsSettings().GetTierSettings().useCascadedShadowMaps，只有为true才能使用QualitySettings.shadowCascades。同时，CSM在移动平台被限制为只有一个cascade，即等同于没有开启。
+* #### SetupObjectLightmaps(*renderLoop.m_LightmapSettings, rs.lightmapIndex, passContext)------设定各项shadow keyword
+* #### 一项优化：烘焙阴影也受RealtimeShadow Strength调整的影响：
 
           inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
           {
@@ -184,7 +184,7 @@
               #endif
               .....
            }
-* ### shadow各项feature的组合体现在AutoLight.cginc(前向)：
+* #### shadow各项feature的组合体现在AutoLight.cginc(前向)：
     
       half UnityComputeForwardShadows(float2 lightmapUV, float3 worldPos, float4 screenPos)
       {...}          
@@ -205,4 +205,12 @@
     
    3. SpotLight阴影需要开启SHADOWS_DEPTH，点光源阴影需要开启SHADOWS_CUBE,
        它们都通过inline fixed UnitySampleShadowmap (float4 shadowCoord)计算实时阴影。
-       这个时候可以看到软阴影的作用，PCF等
+       这个时候可以看到软阴影的作用，PCF等。
+
+* #### fragForwardBaseInternal追踪shadow attention：
+      ——>UNITY_LIGHT_ATTENUATION(atten, i, s.posWorld)
+      ——>#define UNITY_SHADOW_ATTENUATION(a, worldPos) SHADOW_ATTENUATION(a)
+      ——>#define SHADOW_ATTENUATION(a) unitySampleShadow(a._ShadowCoord)---最简单的平行光阴影
+      ——>fixed shadow = UNITY_SAMPLE_SHADOW(_ShadowMapTexture, shadowCoord.xyz);
+         shadow = _LightShadowData.r + shadow * (1-_LightShadowData.r);
+         return shadow;
