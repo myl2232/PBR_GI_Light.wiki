@@ -17,17 +17,25 @@
     下面是lightmap的uv计算：
 
         inline half4 VertexGIForward(VertexInput v, float3 posWorld, half3 normalWorld)
+        {
+            ...unity_LightmapST
+            ...unity_DynamicLightmapST
+        }
 
-    在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
+    关注C++中kShaderVecUnityLightmapST以及kShaderVecUnityDynamicLightmapST，它们是构成环境光的主要部分。另外，在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
 
-    然后是GI：
+    RenderNode的数据部分struct SharedRendererData，包含了 
+   
+        Vector4f m_LightmapST[kLightmapTypeCount];       ///< Lightmap tiling and offset
+
+     由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了球协光照，即lightprob，那么ambientOrLightmapUV.rgb是直接作为环境光提供的 )，之后才是UnityGI_Base下对于这个uv的使用。
      
          inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
  
-    计算GI，使用lightmapUV，静态和动态lightmap分别加入了间接光的diffuse，如下：
+     计算GI，使用lightmapUV，静态和动态lightmap分别加入了间接光的diffuse，如下：
 
-         UnityGI o_gi;
-         o_gi.indirect.diffuse= SubtractMainLightWithRealtimeAttenuationFromLightmap (..)
+          UnityGI o_gi;
+          o_gi.indirect.diffuse= SubtractMainLightWithRealtimeAttenuationFromLightmap (..)
 
 2. #### IBL的主要体现：
 
