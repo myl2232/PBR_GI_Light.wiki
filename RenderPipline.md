@@ -47,7 +47,12 @@
 * #### BatchRender是底层使用的渲染器。
     RenderNode.h 中 ExecuteBatchedCallback executeBatchedCallback; 
 
-    配置了多种BatchRender,如RenderMultipleMeshes(..), BillboardRenderer_RenderMultiple(..), DrawInstancedMeshIntermediateRendererWithInstancing(..), DrawIndirectMeshIntermediateRendererBatched(..), DrawUtil::DrawLineOrTrailFromNodeQueue(..), s_MultipleRenderCallback[0][maskInteraction](..), DrawSpriteBatchedFromNodeQueue(..)
+    配置了多种BatchRender,
+ 
+        如RenderMultipleMeshes(..), BillboardRenderer_RenderMultiple(..), 
+        DrawInstancedMeshIntermediateRendererWithInstancing(..), DrawIndirectMeshIntermediateRendererBatched(..), 
+        DrawUtil::DrawLineOrTrailFromNodeQueue(..), s_MultipleRenderCallback[0][maskInteraction](..), 
+        DrawSpriteBatchedFromNodeQueue(..)
 
     总入口void BatchRenderer::EndLoopFlush()
 
@@ -67,4 +72,4 @@
 
          m_Context->m_Camera->SetupRender(passContext, cameraRenderFlag | Camera::kRenderFlagSetRenderTarget);
      
-      完成最终的backbuffer拷贝，并复制到屏幕。
+     完成最终的backbuffer拷贝，并复制到屏幕。
