@@ -140,4 +140,16 @@
    ![lightmap_shadowmask](https://github.com/myl2232/PBR_GI_Light/blob/master/image/Lightmap-0_comp_light%20-%20shadowmask.png)
    ![lightmap_subtract](https://github.com/myl2232/PBR_GI_Light/blob/master/image/Lightmap-0_comp_light%20-%20subtract.png)
 
+* #### 现在的lightmap烘焙采用Progressive方式。可关注BakeContextManager.h 以及 PVRJobRender.h
+    底层调用：
+
+        PVRJobCompositeLightmap::FailureCodes PVRJobCompositeLightmap::CompositeLightmapSIMD(...)
+        static void CompositeIndirect(int width, int height, const float& indirectIntensity, const math::float4* indirect, const float* indirectSampleCounts, math::float4* output)
+        生成光照图等。
+ 
+    到了rl层，使用GIBakeFrameShader.rlsl做最终的渲染。
+    
+        bool BakeContextManager::RenderLightmaps(const Hash128& hash, BakeLightmapTechnique* lightmapBake)
+        bool LightmapBakeTechnique::Bake()---这里面填充了很多rl需要的参数
+        void RenderTechnique::RenderFrame()----这是OpenRL的一套光线跟踪渲染插件的包装   
 
