@@ -142,6 +142,7 @@
         }
       
         注：GI的计算中同样用到了这种混合: UnityGI_Base(...)
+        如果 (SHADOWS_SCREEN && LIGHTMAP_ON), 就采用这个计算（data.atten来自上一步的UNITY_LIGHT_ATTENUATION）
         data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
         o_gi.light.color *= data.atten;
     
