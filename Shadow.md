@@ -93,12 +93,11 @@
     
    在C++中的堆栈如下：
 
-        RenderForwardShadowMaps(...)
-        ---ForwardShaderRenderLoop::CollectShadows(...)  //开启cascade才会进入
-        ------ForwardShaderRenderLoop::SetLightShadowProps(...)
-        或
+        RenderForwardShadowMaps(...)                             //计算ShadowRadius
+        ---ForwardShaderRenderLoop::CollectShadows(...)          //开启cascade才会进入
+        ------ForwardShaderRenderLoop::SetLightShadowProps(...)  //填充_LightShadowData
         SetupLightmaps(...)
-        ------ForwardShaderRenderLoop::SetLightShadowProps(...)
+        ------ForwardShaderRenderLoop::SetLightShadowProps(...)  //填充_LightShadowData
     
     先根据Shadow Projection的方式计算shadowCenter, shadowRadius。Shadow Projection有Stable Fit和Close fit两种，默认使用前者。在Stable Fit模式下，开启SphereCulling，而裁剪半径由Shadow Distance决定。
         
