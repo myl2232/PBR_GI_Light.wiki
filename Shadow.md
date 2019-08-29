@@ -152,7 +152,7 @@
       mapSize = NextPowerOfTwo(int(viewSize * kMultDir));
       mapSize >>= qualityShift;
        
-* #### QualitySettings的传值过程：ShadowCulling.cpp
+* #### QualitySettings设定了Cascade多级（0,2,4）：
 
           void SetupShadowCullData(const ScriptableCullingParameters& cameraPropertiesParam, 
                             const ShaderReplaceData& shaderReplaceData, 
