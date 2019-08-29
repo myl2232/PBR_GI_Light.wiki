@@ -98,11 +98,15 @@
         ------ForwardShaderRenderLoop::SetLightShadowProps(...)
     
     先根据Shadow Projection的方式计算shadowCenter, shadowRadius。Shadow Projection有Stable Fit和Close fit两种，默认使用前者。在Stable Fit模式下，开启SphereCulling，而裁剪半径由Shadow Distance决定。
-
-        maxOffset = (1.0f - kShadowFadeRange) * 0.5f;// kShadowFadeRange = 0.2
-        sphereOffset = maxOffset * (1 - fov/180);
-        cullData.shadowCullCenter += (0, 0，-sphereOffset * ShadowDistance);//world sapce
-        cullData.shadowCullRadius = ShadowDistance * (1.0f - sphereOffset);
+        
+        RenderForwardShadowMaps(...)
+        --->CalculateSphericalShadowRange(...)
+            {
+                maxOffset = (1.0f - kShadowFadeRange) * 0.5f;// kShadowFadeRange = 0.2
+                sphereOffset = maxOffset * (1 - fov/180);
+                cullData.shadowCullCenter += (0, 0，-sphereOffset * ShadowDistance);//world sapce
+                cullData.shadowCullRadius = ShadowDistance * (1.0f - sphereOffset);
+             }
 
     经过上述计算，得到三个可用的值，ShadowDistance（QualitySettings中设置），ShadowRadius（比前者略小）以及ShadowCenter（输出为unity_ShadowFadeCenterAndType），随后是计算阴影衰减并填充_LightShadowData ：
 
@@ -152,7 +156,7 @@
       mapSize = NextPowerOfTwo(int(viewSize * kMultDir));
       mapSize >>= qualityShift;
        
-* #### QualitySettings设定了Cascade多级（0,2,4）：
+* #### QualitySettings设定了Cascade多级设置（0,2,4）：
 
           void SetupShadowCullData(const ScriptableCullingParameters& cameraPropertiesParam, 
                             const ShaderReplaceData& shaderReplaceData, 
@@ -163,8 +167,9 @@
              cullData.shadowDistance = shadowDistance;
              ...
           }
-          splitCount = 2 或 4。
-          shadow使用这些参数值：
+
+    splitCount = 2 或 4。
+
           // from Parallel Split Shadow Maps paper: practical splitting scheme
           // outDistances is array of size [splitCount+1] with near&far distances for each split
           // outPercentages is the same, only percentages of shadowFarPlane distance (0.5 = 50% of distance)
@@ -175,20 +180,14 @@
             kMaxShadowCascades + 1;
            }
 
-  如果cascade < splitCount, 第一级为cameraNear，然后 outDistances[splitCount] = shadowDistance, 其他分别为outDistances[i] = nearPlane + (shadowFarPlane - nearPlane) * outPercentages[i];
+   如果cascade < splitCount, 第一级为cameraNear，然后 outDistances[splitCount] = shadowDistance, 其他分别为outDistances[i] = nearPlane + (shadowFarPlane - nearPlane) * outPercentages[i];
 
-  如果cascade > splitCount, 那么shadowHeader.dirData.splitDistances[i] = shadowHeader.dirData.splitDistances[i - 1] * 1.01f，即上一级cascade distance与下一级在size上是1.01倍的关系。// fill the unused shadow cascade distances with consistent data (just slightly larger value for each).
+   如果cascade > splitCount, 那么shadowHeader.dirData.splitDistances[i] = shadowHeader.dirData.splitDistances[i - 1] * 1.01f，即上一级cascade distance与下一级在size上是1.01倍的关系。// fill the unused shadow cascade distances with consistent data (just slightly larger value for each).
 
       示例：shadowDistance=70，Two Cascade，五级distance分别为(0.069 , 23.578 , 70 , 70.699 , 71.406)
       RenderTexture* ForwardShaderRenderLoop::CollectShadows(...)---渲染阴影时使用splitDistance。
       _LightSplitsNear = splitDistances[0]
       _LightSplitsFar = splitDistances[1]
-
-  最后补充：
-  
-      static bool CalculateSphericalShadowRange(...)
-
-  如果投影方式不是kShadowProjCloseFit，则采用cullData.useSphereCulling，使用此函数获取的阴影半径并存入cullData.shadowCullRadius，否则直接使用设置的shadowDistance。
 
 * #### TierSettings具有决定意义，如GetGraphicsSettings().GetTierSettings().useCascadedShadowMaps，只有为true才能使用QualitySettings.shadowCascades。同时，CSM在移动平台被限制为只有一个cascade，即等同于没有开启。
 * #### SetupObjectLightmaps(*renderLoop.m_LightmapSettings, rs.lightmapIndex, passContext)------设定各项shadow keyword
