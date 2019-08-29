@@ -164,7 +164,7 @@
 
   详解如下：
 
- 1. 烘焙阴影要么来自shadowmask，要么来自LPPV(动态对象)。ShadowMask模式在LightMap_On开启的时候从ShadowMask中取阴影，否则通过LPPV，而非ShadowMask模式只能通过LPPV取得阴影。
+ 1. 实时阴影要么来自shadowmask，要么来自LPPV(动态对象)。ShadowMask模式在LightMap_On开启的时候从ShadowMask中取阴影，否则通过LPPV，而非ShadowMask模式只能通过LPPV取得阴影。
 
          //baked occlusion if any
          half shadowMaskAttenuation = UnitySampleBakedOcclusion(lightmapUV, worldPos);    
