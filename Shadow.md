@@ -139,12 +139,7 @@
             fadeDist = distance(posWorld, shadowCenter);
             fade = fadeDist * _LightShadowData.z + _LightShadowData.w;
             return UnityMixRealtimeAndBakedShadows(realtimeShadowAttenuation, shadowMaskAttenuation, fade);
-        }
-      
-        注：GI的计算中同样用到了这种混合: UnityGI_Base(...)
-        如果 (SHADOWS_SCREEN && LIGHTMAP_ON), 就采用这个计算（data.atten来自上一步的UNITY_LIGHT_ATTENUATION）
-        data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
-        o_gi.light.color *= data.atten;
+        }              
     
     注：观察fragForwardBaseInternal追踪shadow attention（UNITY_SHADOW_ATTENUATION）：
 
@@ -154,6 +149,11 @@
         ——>fixed shadow = UNITY_SAMPLE_SHADOW(_ShadowMapTexture, shadowCoord.xyz);
            shadow = _LightShadowData.r + shadow * (1-_LightShadowData.r);
            return shadow;
+    
+    GI的计算中同样用到了这种混合: UnityGI_Base(...)。 如果 (SHADOWS_SCREEN && LIGHTMAP_ON), 就采用这个计算（data.atten来自UNITY_LIGHT_ATTENUATION）
+        
+        data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
+        o_gi.light.color *= data.atten;
 
  还有几项补充：
 
