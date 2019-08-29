@@ -123,9 +123,9 @@
          }
          另外还填充了一个shader变量 unity_LightmapFade = _LightShadowData   
 
-    最终调用RenderTexture* ComputeScreenSpaceShadowMap(...)，返回生成的screenShadowMap，过程中根据相机空间画了一个远平面的QUAD，赋值于shadowCachingData.shadowMap，储存在ForwardShaderRenderLoop::m_Context.m_ShadowCache。
+    最终调用RenderTexture* ComputeScreenSpaceShadowMap(...)，返回生成的screenShadowMap，根据相机空间画了一个远平面的QUAD，赋值于shadowCachingData.shadowMap，储存在ForwardShaderRenderLoop::m_Context.m_ShadowCache。
 
-    在已经开启shadowmap和realtimeShadow的情况下，在shader层面，<UnityGI_Base> 混合了shadowmask（data.atten）, 以及shadowmap（bakedAtten，经由shadowmap采样得到），得到最终的阴影效果：
+    另外，在已经开启shadowmap和realtimeShadow的情况下，在shader层面，<UnityGI_Base> 混合了shadowmask（data.atten）, 以及shadowmap（bakedAtten，经由shadowmap采样得到），得到最终的阴影效果：
    
         data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
 
