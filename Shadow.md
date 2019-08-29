@@ -104,7 +104,7 @@
         cullData.shadowCullCenter += (0, 0，-sphereOffset * ShadowDistance);//world sapce
         cullData.shadowCullRadius = ShadowDistance * (1.0f - sphereOffset);
 
-    经过上述计算，得到三个可用的值，ShadowDistance，ShadowCullRadius（比前者略小）以及ShadowCullCenter，随后是计算阴影衰减并填充_LightShadowData ：
+    经过上述计算，得到三个可用的值，ShadowDistance（QualitySettings中设置），ShadowRadius（比前者略小）以及ShadowCenter（输出为unity_ShadowFadeCenterAndType），随后是计算阴影衰减并填充_LightShadowData ：
 
         SetupLightmaps(...)
         -->SetLightShadowProps(...)
