@@ -157,17 +157,19 @@
        shadow = lerp(_LightShadowData.r, 1.0, shadow);
 
    即Strength在最终shadow中的作用是：Shadow(即attenuation) = (1-Strength) * (1 - SampleShadow) + SampleShadow; 
-* #### shadow各项feature的组合体现在AutoLight.cginc(前向)：
+* #### 阴影的各项计算组合体现在AutoLight.cginc(前向)：
     
       half UnityComputeForwardShadows(float2 lightmapUV, float3 worldPos, float4 screenPos)
       {...}          
 
   详解如下：
 
- 1. 实时阴影要么来自shadowmask，要么来自LPPV(动态对象)。ShadowMask模式在LightMap_On开启的时候从ShadowMask中取阴影，否则通过LPPV，而非ShadowMask模式只能通过LPPV取得阴影。
-
-         //baked occlusion if any
-         half shadowMaskAttenuation = UnitySampleBakedOcclusion(lightmapUV, worldPos);    
+ 1. 烘焙阴影要么来自shadowmask，要么来自LPPV。UnitySampleBakedOcclusion(lightmapUV, worldPos);    
+ 
+        (SHADOWS_SHADOWMASK && LIGHTMAP_ON)  通过ShadowMask取阴影。
+        (SHADOWS_SHADOWMASK && UNITY_LIGHT_PROBE_PROXY_VOLUME) 通过LPPV取得阴影。
+        (SHADOWS_SHADOWMASK && !UNITY_LIGHT_PROBE_PROXY_VOLUME && !LIGHTMAP_ON) 通过ShadowMask取阴影。
+        (!SHADOWS_SHADOWMASK && UNITY_LIGHT_PROBE_PROXY_VOLUME && !LIGHTMAP_ON) 没有SHADOWS_SHADOWMASK只能通过LPPV取阴影。
 
  2. 平行光的动态阴影(前提是没有用CSM的情况下，必须开启SHADOWS_SCREEN)
         
