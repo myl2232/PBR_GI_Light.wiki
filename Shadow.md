@@ -214,3 +214,10 @@
       ——>fixed shadow = UNITY_SAMPLE_SHADOW(_ShadowMapTexture, shadowCoord.xyz);
          shadow = _LightShadowData.r + shadow * (1-_LightShadowData.r);
          return shadow;
+
+* #### 对于Shadow Projection的选择。
+    Shadow Projection有Stable Fit和Close fit两种，默认使用前者。在Stable Fit模式下，开启SphereCulling，裁剪半径由Shadow Distance决定。
+        
+        sphereOffset = maxOffset * (1 - fov/180);
+        cullData.shadowCullCenter += (0, 0，-sphereOffset * ShadowDistance);//world sapce
+        outRadius = ShadowDistance * (1.0f - sphereOffset);
