@@ -76,7 +76,7 @@
      最后，只有在ProjectSettings的Graphic Settings开启了cascade shadow，才会启动下一阶段CollectShadows。
 
 * #### 关于阴影的计算细节
- 对于实时阴影，有一个关键的shader变量_LightShadowData，Light组件开启Realtime Shadows就能看到它的意义： 
+   对于实时阴影，有一个关键的shader变量_LightShadowData，Light组件开启Realtime Shadows就能看到它的意义： 
     
    各个通道含义如下：
       
@@ -177,9 +177,9 @@
 
  4. 对于实时阴影的HardShadow和SoftShadow，在Internal-ScreenSpaceShadows.shader当中有明确区分。
    
-       HardShadow => fixed shadow = UNITY_SAMPLE_SHADOW(_ShadowMapTexture, shadowCoord);
-       SoftShadow => half shadow = UnitySampleShadowmap_PCF5x5(coord, receiverPlaneDepthBias); 
-       shadow = lerp(_LightShadowData.r, 1.0, shadow);
+        HardShadow => fixed shadow = UNITY_SAMPLE_SHADOW(_ShadowMapTexture, shadowCoord);
+        SoftShadow => half shadow = UnitySampleShadowmap_PCF5x5(coord, receiverPlaneDepthBias); 
+        shadow = lerp(_LightShadowData.r, 1.0, shadow);
 
    即Strength在最终shadow中的作用是：Shadow(即attenuation) = (1-Strength) * (1 - SampleShadow) + SampleShadow;   
 
