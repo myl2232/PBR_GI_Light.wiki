@@ -173,7 +173,7 @@
     
  3. SpotLight阴影需要开启SHADOWS_DEPTH，点光源阴影需要开启SHADOWS_CUBE,
        它们都通过inline fixed UnitySampleShadowmap (float4 shadowCoord)计算实时阴影。
-       这个时候可以看到软阴影的作用，PCF等。
+       这个时候可以看到软阴影的作用，如PCF。
 
  4. 对于实时阴影的HardShadow和SoftShadow，在Internal-ScreenSpaceShadows.shader当中有明确区分。
    
