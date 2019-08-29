@@ -131,13 +131,13 @@
 
     最终调用RenderTexture* ComputeScreenSpaceShadowMap(...)，返回生成的screenShadowMap，根据相机空间画了一个远平面的QUAD，赋值于shadowCachingData.shadowMap，储存在ForwardShaderRenderLoop::m_Context.m_ShadowCache。
 
-    最后，在已经开启shadowmap和realtimeShadow的情况下，在shader层面，<UnityGI_Base> 混合了实时阴影（realtimeShadowAttenuation）, 以及烘焙阴影（shadowMaskAttenuation，经由shadowmap采样得到），得到最终的阴影效果：
+    最后，在已经开启shadowmap和realtimeShadow的情况下，在shader层面AutoLight.cginc，混合了实时阴影（realtimeShadowAttenuation）, 以及烘焙阴影（shadowMaskAttenuation，经由shadowmap采样得到），得到最终的阴影效果：
    
         fadeDist = distance(posWorld, shadowCenter);
         fade = fadeDist * _LightShadowData.z + _LightShadowData.w;
         UNITY_SHADOW_ATTENUATION(a, worldPos) = UnityMixRealtimeAndBakedShadows(realtimeShadowAttenuation, shadowMaskAttenuation, fade);
       
-        注：GI的计算中同样用到了这样的计算
+        注：GI的计算中同样用到了这样的计算: UnityGI_Base(...)
         data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
         o_gi.light.color *= data.atten;
     
