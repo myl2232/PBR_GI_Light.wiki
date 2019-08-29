@@ -137,7 +137,7 @@
         fade = fadeDist * _LightShadowData.z + _LightShadowData.w;
         UNITY_SHADOW_ATTENUATION(a, worldPos) = UnityMixRealtimeAndBakedShadows(realtimeShadowAttenuation, shadowMaskAttenuation, fade);
       
-        注：GI的计算中同样用到了这样的计算: UnityGI_Base(...)
+        注：GI的计算中同样用到了这种混合: UnityGI_Base(...)
         data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
         o_gi.light.color *= data.atten;
     
