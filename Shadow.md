@@ -176,7 +176,7 @@
        它们都通过inline fixed UnitySampleShadowmap (float4 shadowCoord)计算实时阴影。
        这个时候可以看到软阴影的作用，如PCF。
 
- 4. 对于实时阴影的HardShadow和SoftShadow，在Internal-ScreenSpaceShadows.shader当中有明确区分。
+ 4. 对于Cascade实时阴影的HardShadow和SoftShadow，在Internal-ScreenSpaceShadows.shader当中有明确区分。
    
         HardShadow => fixed shadow = UNITY_SAMPLE_SHADOW(_ShadowMapTexture, shadowCoord);
         SoftShadow => half shadow = UnitySampleShadowmap_PCF5x5(coord, receiverPlaneDepthBias); 
