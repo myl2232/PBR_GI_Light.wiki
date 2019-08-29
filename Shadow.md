@@ -75,39 +75,53 @@
      
      最后，只有在ProjectSettings的Graphic Settings开启了cascade shadow，才会启动下一阶段CollectShadows。
 
-* #### 关于实时阴影
+* #### 关于实时阴影的计算细节
 1. 有一个关键的shader变量_LightShadowData，Light组件开启Realtime Shadows就能看到它的意义： 
     
-  各个通道含义如下：
+   各个通道含义如下：
       
-      // R = 1-strength
-      // G = 1.0 / shadowDistance
-      // B = 1.0 / (shadowDistance - shadowStartFade)
-      // A = -shadowStartFade / (shadowDistance - shadowStartFade)
+       // R = 1-strength
+       // G = 1.0 / shadowDistance
+       // B = 1.0 / (shadowDistance - shadowStartFade)
+       // A = -shadowStartFade / (shadowDistance - shadowStartFade)
     
-  理论上点光源或spotlight最终的shadow来自shadowmap和shaowmask的最小的那个(shadowMask/subtructive),或lerp插值(RealtimeShadow/DistanceShadow)
+   理论上点光源或spotlight最终的shadow来自shadowmap和shaowmask的最小的那个(shadowMask/subtructive),或lerp插值(RealtimeShadow/DistanceShadow)，同时，默认开启了LIGHTMAP_SHADOW_MIXING
 
-      // Used by both the forward and the deferred rendering path
-      half UnityMixRealtimeAndBakedShadows(half realtimeShadowAttenuation, half bakedShadowAttenuation, half fade)
-      {...}
+       // Used by both the forward and the deferred rendering path
+       half UnityMixRealtimeAndBakedShadows(half realtimeShadowAttenuation, half bakedShadowAttenuation, half fade)
+       {...} 
     
-  默认开启LIGHTMAP_SHADOW_MIXING
+   在C++中的堆栈如下：
 
-       ForwardShaderRenderLoop::CollectShadows(...)
-       ---ForwardShaderRenderLoop::SetLightShadowProps(...)
-   Strength属性存放于_LightShadowData.x = 1 - Strength;
-       
-       (_LightShadowData).y = camera.GetFar() / shadowDistance;
-       const float shadowStartFade = shadowSphereRange - shadowDistance * kShadowFadeRange;
-       const float shadowFadeInvLen = 1.0f / (shadowSphereRange - shadowStartFade);
-       (_LightShadowData).z = shadowFadeInvLen;
-       (_LightShadowData).w = -shadowStartFade * shadowFadeInvLen;
+        RenderForwardShadowMaps(...)
+        ---ForwardShaderRenderLoop::CollectShadows(...)
+        ------ForwardShaderRenderLoop::SetLightShadowProps(...)
+    
+    先根据Shadow Projection的方式计算shadowCenter, shadowRadius。Shadow Projection有Stable Fit和Close fit两种，默认使用前者。在Stable Fit模式下，开启SphereCulling，而裁剪半径由Shadow Distance决定。
 
-   最终调用RenderTexture* ComputeScreenSpaceShadowMap(...)，返回生成的screenShadowMap，过程中根据相机空间画了一个远平面的QUAD，赋值于shadowCachingData.shadowMap，储存在ForwardShaderRenderLoop::m_Context.m_ShadowCache。
+        maxOffset = (1.0f - kShadowFadeRange) * 0.5f;// kShadowFadeRange = 0.2
+        sphereOffset = maxOffset * (1 - fov/180);
+        cullData.shadowCullCenter += (0, 0，-sphereOffset * ShadowDistance);//world sapce
+        cullData.shadowCullRadius = ShadowDistance * (1.0f - sphereOffset);
 
-   已经开启shadowmap和realtimeShadow的情况下，在shader层面，<UnityGI_Base> 混合了shadowmask（data.atten）, 以及shadowmap（bakedAtten，经由shadowmap采样得到），最终的阴影效果如下：
+    经过上述计算，得到三个可用的值，ShadowDistance，ShadowCullRadius(比前者略小)以及ShadowCullCenter，随后在SetupLightmaps(...)-->SetLightShadowProps(...)中使用，计算阴影衰减并填充_LightShadowData ：
+
+         CalculateLightShadowFade(camera, shadowStrength, shadowDistance, shadowRadius, out _LightShadowData)
+         {
+             (_LightShadowData).x = 1 - shadowStrength;
+             (_LightShadowData).y = camera.GetFar() / shadowDistance;
+             const float shadowStartFade = shadowRadius- shadowDistance * kShadowFadeRange;
+             const float shadowFadeInvLen = 1.0f / (shadowRadius - shadowStartFade);
+             (_LightShadowData).z = shadowFadeInvLen;
+             (_LightShadowData).w = -shadowStartFade * shadowFadeInvLen;
+         }
+         另外还填充了一个shader变量 unity_LightmapFade = _LightShadowData   
+
+    最终调用RenderTexture* ComputeScreenSpaceShadowMap(...)，返回生成的screenShadowMap，过程中根据相机空间画了一个远平面的QUAD，赋值于shadowCachingData.shadowMap，储存在ForwardShaderRenderLoop::m_Context.m_ShadowCache。
+
+    在已经开启shadowmap和realtimeShadow的情况下，在shader层面，<UnityGI_Base> 混合了shadowmask（data.atten）, 以及shadowmap（bakedAtten，经由shadowmap采样得到），最终的阴影效果如下：
    
-       data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
+        data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
 
 2. 对于实时阴影的HardShadow和SoftShadow，在Internal-ScreenSpaceShadows.shader当中有明确区分。
    
@@ -215,18 +229,3 @@
          shadow = _LightShadowData.r + shadow * (1-_LightShadowData.r);
          return shadow;
 
-* #### 对于Shadow Projection的选择。
-    Shadow Projection有Stable Fit和Close fit两种，默认使用前者。在Stable Fit模式下，开启SphereCulling，裁剪半径由Shadow Distance决定。计算阴影中心及半径在RenderForwardShadowMaps(...)中完成:
-
-        maxOffset = (1.0f - kShadowFadeRange) * 0.5f;// kShadowFadeRange = 0.2
-        sphereOffset = maxOffset * (1 - fov/180);
-        cullData.shadowCullCenter += (0, 0，-sphereOffset * ShadowDistance);//world sapce
-        cullData.shadowCullRadius = ShadowDistance * (1.0f - sphereOffset);
-
-    经过上述计算，得到三个可用的值，ShadowDistance，ShadowCullRadius(比前者略小)以及ShadowCullCenter，随后在SetupLightmaps(...)中使用，计算阴影衰减：
-
-        CalculateLightShadowFade(camera, shadowStrength, shadowDistance, shadowRadius, out lightfade);
-        unity_LightmapFade <—— lightfade
-        _LightShadowData   <—— lightfade
-      
-    上述两个shader变量参与最后的shadow渲染。
