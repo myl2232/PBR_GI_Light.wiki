@@ -181,7 +181,7 @@
         SoftShadow => half shadow = UnitySampleShadowmap_PCF5x5(coord, receiverPlaneDepthBias); 
         shadow = lerp(_LightShadowData.r, 1.0, shadow);
 
-   即Strength在最终shadow中的作用是：Shadow(即attenuation) = (1-Strength) * (1 - SampleShadow) + SampleShadow;   
+    Strength在最终shadow中的作用是：Shadow(即attenuation) = (1-Strength) * (1 - SampleShadow) + SampleShadow;   
 
 * #### ShadowMap的size：(qualityShift来自QualitySettings的Shadows->Shadow Resolution)
 
