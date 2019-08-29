@@ -104,7 +104,7 @@
         cullData.shadowCullCenter += (0, 0，-sphereOffset * ShadowDistance);//world sapce
         cullData.shadowCullRadius = ShadowDistance * (1.0f - sphereOffset);
 
-    经过上述计算，得到三个可用的值，ShadowDistance，ShadowCullRadius(比前者略小)以及ShadowCullCenter，随后是计算阴影衰减并填充_LightShadowData ：
+    经过上述计算，得到三个可用的值，ShadowDistance，ShadowCullRadius（比前者略小）以及ShadowCullCenter，随后是计算阴影衰减并填充_LightShadowData ：
 
         SetupLightmaps(...)
         -->SetLightShadowProps(...)
@@ -125,7 +125,7 @@
 
     最终调用RenderTexture* ComputeScreenSpaceShadowMap(...)，返回生成的screenShadowMap，过程中根据相机空间画了一个远平面的QUAD，赋值于shadowCachingData.shadowMap，储存在ForwardShaderRenderLoop::m_Context.m_ShadowCache。
 
-    在已经开启shadowmap和realtimeShadow的情况下，在shader层面，<UnityGI_Base> 混合了shadowmask（data.atten）, 以及shadowmap（bakedAtten，经由shadowmap采样得到），最终的阴影效果如下：
+    在已经开启shadowmap和realtimeShadow的情况下，在shader层面，<UnityGI_Base> 混合了shadowmask（data.atten）, 以及shadowmap（bakedAtten，经由shadowmap采样得到），得到最终的阴影效果：
    
         data.atten = UnityMixRealtimeAndBakedShadows(data.atten, bakedAtten, UnityComputeShadowFade(fadeDist));
 
