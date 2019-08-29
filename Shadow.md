@@ -217,7 +217,8 @@
 
 * #### 对于Shadow Projection的选择。
     Shadow Projection有Stable Fit和Close fit两种，默认使用前者。在Stable Fit模式下，开启SphereCulling，裁剪半径由Shadow Distance决定。
-        
+
+        maxOffset = (1.0f - kShadowFadeRange) * 0.5f;// kShadowFadeRange = 0.2
         sphereOffset = maxOffset * (1 - fov/180);
         cullData.shadowCullCenter += (0, 0，-sphereOffset * ShadowDistance);//world sapce
-        outRadius = ShadowDistance * (1.0f - sphereOffset);
+        cullData.shadowCullRadius = ShadowDistance * (1.0f - sphereOffset);
