@@ -216,9 +216,17 @@
          return shadow;
 
 * #### 对于Shadow Projection的选择。
-    Shadow Projection有Stable Fit和Close fit两种，默认使用前者。在Stable Fit模式下，开启SphereCulling，裁剪半径由Shadow Distance决定。
+    Shadow Projection有Stable Fit和Close fit两种，默认使用前者。在Stable Fit模式下，开启SphereCulling，裁剪半径由Shadow Distance决定。计算阴影中心及半径在RenderForwardShadowMaps(...)中完成:
 
         maxOffset = (1.0f - kShadowFadeRange) * 0.5f;// kShadowFadeRange = 0.2
         sphereOffset = maxOffset * (1 - fov/180);
         cullData.shadowCullCenter += (0, 0，-sphereOffset * ShadowDistance);//world sapce
         cullData.shadowCullRadius = ShadowDistance * (1.0f - sphereOffset);
+
+    经过上述计算，得到三个可用的值，ShadowDistance，ShadowCullRadius(比前者略小)以及ShadowCullCenter，随后在SetupLightmaps(...)中使用，计算阴影衰减：
+
+        CalculateLightShadowFade(camera, shadowStrength, shadowDistance, shadowRadius, out lightfade);
+        unity_LightmapFade <—— lightfade
+        _LightShadowData   <—— lightfade
+      
+    上述两个shader变量参与最后的shadow渲染。
