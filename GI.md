@@ -59,7 +59,7 @@
          LIGHTMAP_SHADOW_MIXING && !SHADOWS_SHADOWMASK && SHADOWS_SCREEN: Baked Indirect模式或Subtract模式
               ——> o_gi.indirect.diffuse = SubtractMainLightWithRealtimeAttenuationFromLightmap (o_gi.indirect.diffuse, data.atten, bakedColorTex, normalWorld);
         
-     如果没有lightmap和dynamic lightmap，那么data.ambient就有意义了，它是由lightmapUV得到的顶点光照颜色。间接光则只来自(light probe / ambient) 
+     如果没有lightmap和dynamic lightmap，那么data.ambient就有意义了，它是由lightmapUV得到的顶点光照颜色。
 
          // Should SH (light probe / ambient) calculations be performed?
          // - When both static and dynamic lightmaps are available, no SH evaluation is performed
