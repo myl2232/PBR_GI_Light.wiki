@@ -1,4 +1,4 @@
-* #### LIGHTMAP_ON vs DYNAMICLIGHTMAP_ON
+* #### 间接光照的来源： LIGHTMAP_ON vs DYNAMICLIGHTMAP_ON vs UNITY_SHOULD_SAMPLE_SH（light prob / ambient）
 
        struct UnityGIInput
        {
