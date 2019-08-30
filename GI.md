@@ -52,7 +52,7 @@
                o_gi.indirect.diffuse += DecodeRealtimeLightmap(realtimeColorTex);        //dynamic lightmap                             
           }          
 
-     ##### 注：如果是混合光照，并且不是ShadowMask模式，那就要在间接光中减去主光贡献。同时，如果开启了方向光烘焙，还要在间接光的最终贡献中加入方向光的贡献：
+     ##### 注：如果是混合光照，并且不是ShadowMask模式，那就要在间接光中减去主光贡献。同时，如果开启了方向光烘焙，还要在间接光的最终贡献中加入所谓的half lambert的贡献：
      
          DIRLIGHTMAP_COMBINED：开启方向光烘焙
               ——> o_gi.indirect.diffuse += DecodeDirectionalLightmap (bakedColor, bakedDirTex, normalWorld);
