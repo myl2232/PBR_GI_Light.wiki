@@ -153,3 +153,11 @@
         bool LightmapBakeTechnique::Bake()---这里面填充了很多rl需要的参数
         void RenderTechnique::RenderFrame()----这是OpenRL的一套光线跟踪渲染插件的包装   
 
+* #### 球协光照 #define UNITY_SHOULD_SAMPLE_SH
+
+      // Should SH (light probe / ambient) calculations be performed?
+      // - When both static and dynamic lightmaps are available, no SH evaluation is performed
+      // - When static and dynamic lightmaps are not available, SH evaluation is always performed
+      // - For low level LODs, static lightmap and real-time GI from light probes can be combined together
+      // - Passes that don't do ambient (additive, shadowcaster etc.) should not do SH either.
+   
