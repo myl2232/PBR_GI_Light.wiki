@@ -34,7 +34,7 @@
    
         Vector4f m_LightmapST[kLightmapTypeCount];       ///< Lightmap tiling and offset
 
-     由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了顶点光照，即lightprob，那么ambientOrLightmapUV.rgb是直接作为环境光提供的 )，之后才是UnityGI_Base下对于这个uv的使用。
+     由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了(light probe / ambient)，那么ambientOrLightmapUV.rgb是直接作为环境光提供的 )，之后才是UnityGI_Base下对于这个uv的使用。
      
          inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
  
@@ -159,7 +159,7 @@
         bool LightmapBakeTechnique::Bake()---这里面填充了很多rl需要的参数
         void RenderTechnique::RenderFrame()----这是OpenRL的一套光线跟踪渲染插件的包装   
 
-* #### 球协光照 #define UNITY_SHOULD_SAMPLE_SH
+* #### 间接光(light probe / ambient) #define UNITY_SHOULD_SAMPLE_SH
 
       // Should SH (light probe / ambient) calculations be performed?
       // - When both static and dynamic lightmaps are available, no SH evaluation is performed
@@ -167,7 +167,7 @@
       // - For low level LODs, static lightmap and real-time GI from light probes can be combined together
       // - Passes that don't do ambient (additive, shadowcaster etc.) should not do SH either.
    
-   球协光照的贡献：
+  SAMPLE_SH的作用：
 
       #if UNITY_SHOULD_SAMPLE_SH
         o_gi.indirect.diffuse = ShadeSHPerPixel(normalWorld, data.ambient, data.worldPos);
