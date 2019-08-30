@@ -44,8 +44,8 @@
           {
                UnityGI o_gi;
                o_gi.indirect.diffuse= SubtractMainLightWithRealtimeAttenuationFromLightmap (..) //lightmap
-               或
-               o_gi.indirect.diffuse += realtimeColor;                                          //dynamic lightmap
+               或              
+               o_gi.indirect.diffuse += DecodeRealtimeLightmap (realtimeColorTex);        //dynamic lightmap                             
           }          
 
      如果没有lightmap和dynamic lightmap，那么data.ambient就有意义了，它是由lightmapUV得到的顶点光照颜色。间接光则只来自(light probe / ambient) 
