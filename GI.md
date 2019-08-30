@@ -34,16 +34,17 @@
    
           Vector4f m_LightmapST[kLightmapTypeCount];       ///< Lightmap tiling and offset
 
-      由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了(light probe / ambient)，那么ambientOrLightmapUV.rgb是直接作为间接光提供的 )，之后才是UnityGI_Base下对于这个uv的使用。
-     
-          inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
+      由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了(light probe / ambient)，那么ambientOrLightmapUV.rgb是直接作为间接光提供的 )。
  
-2. 计算GI，使用lightmapUV，静态或动态lightmap分别加入了间接光的diffuse：
+2. 计算GI，UnityGI_Base下对于lightmapUV的使用。使用lightmapUV，静态或动态lightmap分别加入了间接光的diffuse：
 
-          UnityGI o_gi;
-          o_gi.indirect.diffuse= SubtractMainLightWithRealtimeAttenuationFromLightmap (..) //lightmap
-          或
-          o_gi.indirect.diffuse += realtimeColor;                                          //dynamic lightmap
+          inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
+          {
+               UnityGI o_gi;
+               o_gi.indirect.diffuse= SubtractMainLightWithRealtimeAttenuationFromLightmap (..) //lightmap
+               或
+               o_gi.indirect.diffuse += realtimeColor;                                          //dynamic lightmap
+          }          
 
      另外，如果没有lightmap和dynamic lightmap，那间接光只来自(light probe / ambient) 
 
