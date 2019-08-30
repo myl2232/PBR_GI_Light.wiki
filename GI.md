@@ -14,34 +14,51 @@
           ..
         }
 
-    下面是lightmap的uv计算：
+1. 首先是vs阶段的GI准备，包括lightmap的uv计算以及Sample_SH的颜色输出：
 
-        inline half4 VertexGIForward(VertexInput v, float3 posWorld, half3 normalWorld)
-        {
-            LIGHTMAP_ON ——> ambientOrLightmapUV.xy = v.uv1.xy * unity_LightmapST.xy + unity_LightmapST.zw;
+           inline half4 VertexGIForward(VertexInput v, float3 posWorld, half3 normalWorld)
+           {
+              LIGHTMAP_ON ——> ambientOrLightmapUV.xy = v.uv1.xy * unity_LightmapST.xy + unity_LightmapST.zw;
             
-            DYNAMICLIGHTMAP_ON ——> v.uv2.xy * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;
+              DYNAMICLIGHTMAP_ON ——> v.uv2.xy * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;
             
-            UNITY_SHOULD_SAMPLE_SH && VERTEXLIGHT_ON ——> ambientOrLightmapUV.rgb = Shade4PointLights (
-                unity_4LightPosX0, unity_4LightPosY0, unity_4LightPosZ0,
-                unity_LightColor[0].rgb, unity_LightColor[1].rgb, unity_LightColor[2].rgb, unity_LightColor[3].rgb,
-                unity_4LightAtten0, posWorld, normalWorld);
-        }
+              UNITY_SHOULD_SAMPLE_SH && VERTEXLIGHT_ON ——> ambientOrLightmapUV.rgb = Shade4PointLights (
+                  unity_4LightPosX0, unity_4LightPosY0, unity_4LightPosZ0,
+                  unity_LightColor[0].rgb, unity_LightColor[1].rgb, unity_LightColor[2].rgb, unity_LightColor[3].rgb,
+                  unity_4LightAtten0, posWorld, normalWorld);
+           }
 
-    关注C++中kShaderVecUnityLightmapST以及kShaderVecUnityDynamicLightmapST，它们是构成环境光的主要部分。另外，在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
+      注：此处可额外关注C++中kShaderVecUnityLightmapST以及kShaderVecUnityDynamicLightmapST，它们是构成间接光的主要部分。另外，在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
 
-    RenderNode的数据部分struct SharedRendererData，包含了 
+      RenderNode的数据部分struct SharedRendererData，包含了 
    
-        Vector4f m_LightmapST[kLightmapTypeCount];       ///< Lightmap tiling and offset
+          Vector4f m_LightmapST[kLightmapTypeCount];       ///< Lightmap tiling and offset
 
-     由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了(light probe / ambient)，那么ambientOrLightmapUV.rgb是直接作为环境光提供的 )，之后才是UnityGI_Base下对于这个uv的使用。
+      由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了(light probe / ambient)，那么ambientOrLightmapUV.rgb是直接作为间接光提供的 )，之后才是UnityGI_Base下对于这个uv的使用。
      
-         inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
+          inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
  
-     计算GI，使用lightmapUV，静态和动态lightmap分别加入了间接光的diffuse，如下：
+2. 计算GI，使用lightmapUV，静态或动态lightmap分别加入了间接光的diffuse：
 
           UnityGI o_gi;
-          o_gi.indirect.diffuse= SubtractMainLightWithRealtimeAttenuationFromLightmap (..)
+          o_gi.indirect.diffuse= SubtractMainLightWithRealtimeAttenuationFromLightmap (..) //lightmap
+          或
+          o_gi.indirect.diffuse += realtimeColor;                                          //dynamic lightmap
+
+     另外，如果没有lightmap和dynamic lightmap，那间接光只来自(light probe / ambient) 
+
+         // Should SH (light probe / ambient) calculations be performed?
+         // - When both static and dynamic lightmaps are available, no SH evaluation is performed
+         // - When static and dynamic lightmaps are not available, SH evaluation is always performed
+         // - For low level LODs, static lightmap and real-time GI from light probes can be combined together
+         // - Passes that don't do ambient (additive, shadowcaster etc.) should not do SH either.
+         #define UNITY_SHOULD_SAMPLE_SH
+
+     SAMPLE_SH记录到间接光：
+
+         #if UNITY_SHOULD_SAMPLE_SH
+           o_gi.indirect.diffuse = ShadeSHPerPixel(normalWorld, data.ambient, data.worldPos);
+         #endif
 
 * #### IBL的主要体现：
 
@@ -159,16 +176,4 @@
         bool LightmapBakeTechnique::Bake()---这里面填充了很多rl需要的参数
         void RenderTechnique::RenderFrame()----这是OpenRL的一套光线跟踪渲染插件的包装   
 
-* #### 间接光(light probe / ambient) #define UNITY_SHOULD_SAMPLE_SH
-
-      // Should SH (light probe / ambient) calculations be performed?
-      // - When both static and dynamic lightmaps are available, no SH evaluation is performed
-      // - When static and dynamic lightmaps are not available, SH evaluation is always performed
-      // - For low level LODs, static lightmap and real-time GI from light probes can be combined together
-      // - Passes that don't do ambient (additive, shadowcaster etc.) should not do SH either.
-   
-  SAMPLE_SH的作用：
-
-      #if UNITY_SHOULD_SAMPLE_SH
-        o_gi.indirect.diffuse = ShadeSHPerPixel(normalWorld, data.ambient, data.worldPos);
-      #endif
+* #### 
