@@ -161,3 +161,8 @@
       // - For low level LODs, static lightmap and real-time GI from light probes can be combined together
       // - Passes that don't do ambient (additive, shadowcaster etc.) should not do SH either.
    
+   球协光照的贡献：
+
+      #if UNITY_SHOULD_SAMPLE_SH
+        o_gi.indirect.diffuse = ShadeSHPerPixel(normalWorld, data.ambient, data.worldPos);
+      #endif
