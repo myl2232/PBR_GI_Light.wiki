@@ -28,7 +28,9 @@
                   unity_4LightAtten0, posWorld, normalWorld);
            }
 
-      ##### 注：此处可额外关注C++中kShaderVecUnityLightmapST以及kShaderVecUnityDynamicLightmapST，它们是构成间接光的主要部分。另外，在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
+      ##### 注：此处可额外关注C++中kShaderVecUnityLightmapST以及kShaderVecUnityDynamicLightmapST，它们是构成间接光的主要部分。 
+  
+      在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
 
       RenderNode的数据部分struct SharedRendererData，包含了 
    
