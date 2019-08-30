@@ -34,7 +34,7 @@
    
         Vector4f m_LightmapST[kLightmapTypeCount];       ///< Lightmap tiling and offset
 
-     由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了球协光照，即lightprob，那么ambientOrLightmapUV.rgb是直接作为环境光提供的 )，之后才是UnityGI_Base下对于这个uv的使用。
+     由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了顶点光照，即lightprob，那么ambientOrLightmapUV.rgb是直接作为环境光提供的 )，之后才是UnityGI_Base下对于这个uv的使用。
      
          inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
  
