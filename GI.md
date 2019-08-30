@@ -36,7 +36,9 @@
 
       由此通过LightmapSTCache::ApplyLightmapST(..)传入shader中unity_LightmapST或unity_DynamicLightmapST，算出ambientOrLightmapUV.xyzw (x y是静态lightmapuv，zw是动态lightmapuv。但是如果开启了(light probe / ambient)，那么ambientOrLightmapUV.rgb是直接作为间接光提供的 )。
  
-2. 计算GI，UnityGI_Base下对于lightmapUV的使用。使用lightmapUV，静态或动态lightmap分别加入了间接光的diffuse：
+2. 计算GI，UnityGI_Base下对于lightmapUV的使用。
+   
+    使用lightmapUV，静态或动态lightmap分别加入了间接光的diffuse：
 
           inline UnityGI UnityGI_Base(UnityGIInput data, half occlusion, half3 normalWorld)
           {
@@ -46,7 +48,7 @@
                o_gi.indirect.diffuse += realtimeColor;                                          //dynamic lightmap
           }          
 
-     另外，如果没有lightmap和dynamic lightmap，那间接光只来自(light probe / ambient) 
+     如果没有lightmap和dynamic lightmap，那么data.ambient就有意义了，它是由lightmapUV得到的顶点光照颜色。间接光则只来自(light probe / ambient) 
 
          // Should SH (light probe / ambient) calculations be performed?
          // - When both static and dynamic lightmaps are available, no SH evaluation is performed
@@ -55,7 +57,7 @@
          // - Passes that don't do ambient (additive, shadowcaster etc.) should not do SH either.
          #define UNITY_SHOULD_SAMPLE_SH
 
-     SAMPLE_SH记录到间接光：
+     SAMPLE_SH记录到间接光，同样在UnityGI_Base(...)中：
 
          #if UNITY_SHOULD_SAMPLE_SH
            o_gi.indirect.diffuse = ShadeSHPerPixel(normalWorld, data.ambient, data.worldPos);
