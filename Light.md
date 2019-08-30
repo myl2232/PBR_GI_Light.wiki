@@ -4,6 +4,7 @@
        {
             if(camera.renderPath == legacy Vertex lit)
             {
+                最多8个vertex light。
             }
             //main light + SH + additive lights as result
             else                    
