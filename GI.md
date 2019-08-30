@@ -28,7 +28,7 @@
                   unity_4LightAtten0, posWorld, normalWorld);
            }
 
-      注：此处可额外关注C++中kShaderVecUnityLightmapST以及kShaderVecUnityDynamicLightmapST，它们是构成间接光的主要部分。另外，在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
+      ##### 注：此处可额外关注C++中kShaderVecUnityLightmapST以及kShaderVecUnityDynamicLightmapST，它们是构成间接光的主要部分。另外，在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
 
       RenderNode的数据部分struct SharedRendererData，包含了 
    
@@ -50,6 +50,13 @@
                o_gi.indirect.diffuse += DecodeRealtimeLightmap(realtimeColorTex);        //dynamic lightmap                             
           }          
 
+     ##### 注：如果是混合光照，并且不是ShadowMask模式，那就要在间接光中减去主光贡献。同时，如果开启了方向光烘焙，还要在间接光的最终贡献中加入方向光的贡献：
+     
+         DIRLIGHTMAP_COMBINED：开启方向光烘焙
+              ——> o_gi.indirect.diffuse += DecodeDirectionalLightmap (bakedColor, bakedDirTex, normalWorld);
+         LIGHTMAP_SHADOW_MIXING && !SHADOWS_SHADOWMASK && SHADOWS_SCREEN: Baked Indirect模式或Subtract模式
+              ——> o_gi.indirect.diffuse = SubtractMainLightWithRealtimeAttenuationFromLightmap (o_gi.indirect.diffuse, data.atten, bakedColorTex, normalWorld);
+        
      如果没有lightmap和dynamic lightmap，那么data.ambient就有意义了，它是由lightmapUV得到的顶点光照颜色。间接光则只来自(light probe / ambient) 
 
          // Should SH (light probe / ambient) calculations be performed?
