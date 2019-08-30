@@ -18,8 +18,14 @@
 
         inline half4 VertexGIForward(VertexInput v, float3 posWorld, half3 normalWorld)
         {
-            ...unity_LightmapST
-            ...unity_DynamicLightmapST
+            LIGHTMAP_ON ——> ambientOrLightmapUV.xy = v.uv1.xy * unity_LightmapST.xy + unity_LightmapST.zw;
+            
+            DYNAMICLIGHTMAP_ON ——> v.uv2.xy * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;
+            
+            UNITY_SHOULD_SAMPLE_SH && VERTEXLIGHT_ON ——> ambientOrLightmapUV.rgb = Shade4PointLights (
+                unity_4LightPosX0, unity_4LightPosY0, unity_4LightPosZ0,
+                unity_LightColor[0].rgb, unity_LightColor[1].rgb, unity_LightColor[2].rgb, unity_LightColor[3].rgb,
+                unity_4LightAtten0, posWorld, normalWorld);
         }
 
     关注C++中kShaderVecUnityLightmapST以及kShaderVecUnityDynamicLightmapST，它们是构成环境光的主要部分。另外，在VertexInput中uv0是原始uv，uv1用于静态lightmap，uv2用于动态lightmap，在这个函数中组织了ambientOrLightMapUV，rg是static lightmap使用，zw是dynamic lightmap使用，会在FrameMentGI中赋值给UnityGIInput.lightmapUV。
