@@ -85,11 +85,17 @@
        // B = 1.0 / (shadowDistance - shadowStartFade)
        // A = -shadowStartFade / (shadowDistance - shadowStartFade)
     
-   理论上点光源或spotlight最终的shadow来自shadowmap和shaowmask的最小的那个(shadowMask/subtructive)。默认使用ShadowMask Mode或Subtract Mode的时候开启了LIGHTMAP_SHADOW_MIXING，最终阴影为min(realtimeShadowAttenuation + fade, bakedShadowAttenuation); 否则另外两种模式(RealtimeShadow/DistanceShadow)，是关闭这个宏的，最终阴影为 lerp(realtimeShadowAttenuation, bakedShadowAttenuation, fade);
+   理论上点光源或spotlight最终的shadow来自shadowmap和shaowmask的最小的那个(shadowMask/subtructive)。默认使用ShadowMask Mode或Subtract Mode的时候开启了LIGHTMAP_SHADOW_MIXING，; 否则另外两种模式(RealtimeShadow/DistanceShadow)，是关闭这个宏的。对最终阴影的贡献如下：
 
        // Used by both the forward and the deferred rendering path
        half UnityMixRealtimeAndBakedShadows(half realtimeShadowAttenuation, half bakedShadowAttenuation, half fade)
-       {...} 
+       {
+           ...
+           if(LIGHTMAP_SHADOW_MIXING) //——>ShadowMask Mode|Subtract Mode
+               return min(realtimeShadowAttenuation + fade, bakedShadowAttenuation);
+           else                       //——>RealtimeShadow | DistanceShadow   
+               return lerp(realtimeShadowAttenuation, bakedShadowAttenuation, fade);
+       } 
     
    在C++中的堆栈如下：
 
