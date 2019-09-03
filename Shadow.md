@@ -138,6 +138,7 @@
             ...          
             fadeDist = distance(posWorld, shadowCenter);
             fade = fadeDist * _LightShadowData.z + _LightShadowData.w;
+            //即fade = (fadeDist - startFade) / (ShadowDistance - startFade);
             return UnityMixRealtimeAndBakedShadows(realtimeShadowAttenuation, shadowMaskAttenuation, fade);
         }              
     
