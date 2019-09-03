@@ -85,7 +85,7 @@
        // B = 1.0 / (shadowDistance - shadowStartFade)
        // A = -shadowStartFade / (shadowDistance - shadowStartFade)
     
-   理论上点光源或spotlight最终的shadow来自shadowmap和shaowmask的最小的那个(shadowMask/subtructive),或lerp插值(RealtimeShadow/DistanceShadow)，同时，默认开启了LIGHTMAP_SHADOW_MIXING
+   理论上点光源或spotlight最终的shadow来自shadowmap和shaowmask的最小的那个(shadowMask/subtructive),或lerp插值(RealtimeShadow/DistanceShadow)，同时，默认使用ShadowMask Mode的时候开启了LIGHTMAP_SHADOW_MIXING。否则是关闭这个宏的。区别就在于实时阴影和烘焙阴影的最后混合方式。如果开启，则是lerp(realtimeShadowAttenuation, bakedShadowAttenuation, fade);否则是min(realtimeShadowAttenuation + fade, bakedShadowAttenuation);
 
        // Used by both the forward and the deferred rendering path
        half UnityMixRealtimeAndBakedShadows(half realtimeShadowAttenuation, half bakedShadowAttenuation, half fade)
