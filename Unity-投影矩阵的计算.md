@@ -1,5 +1,7 @@
-### ShadowCasters---画出每个在投影相机下的对象到ShadowMap，提前设定了设备ViewMatrix为相机矩阵
-##### void ForwardShaderRenderLoop::RenderLightShadowMaps(...)
+### ShadowCasters---画出每个在投影相机下的对象到ShadowMap，
+#### 提前设定了设备ViewMatrix为相机矩阵device.SetViewMatrix(m_Context->m_CurCameraMatrix);
+#### 然后在rendershadowCaster阶段   GraphicsHelper::SetWorldViewAndProjection(device, NULL, &cascade.viewMatrix, &cascade.projMatrix);
+#### 主要过程在 void ForwardShaderRenderLoop::RenderLightShadowMaps(...)
             -------------RenderTexture* RenderShadowMaps(...)
 
 ###  PrepareShadowMapsJob---SetupDirectionalLightShadowCamera-----构造lightmatrix
