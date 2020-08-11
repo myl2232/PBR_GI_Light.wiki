@@ -1,5 +1,8 @@
+### ShadowCasters---画出每个在投影相机下的对象到ShadowMap，提前设定了设备ViewMatrix为相机矩阵
+##### void ForwardShaderRenderLoop::RenderLightShadowMaps(...)
+            -------------RenderTexture* RenderShadowMaps(...)
 
-###  SetupDirectionalLightShadowCamera-----构造lightmatrix
+###  PrepareShadowMapsJob---SetupDirectionalLightShadowCamera-----构造lightmatrix
 
 ###  PrepareShadowMapsJob---MultiplyMatrices4x4(&texMatrix, &cascade.shadowMatrix, &outShadowMatrices[splitIndex]);---输出到shadowHeader.outShadowMatrices
 
@@ -7,7 +10,7 @@
 
 ###  RenderLightShadowMaps---- shadowMap.shadowMatrix = shadowCachingData.shadowMatrices[0];
 
-### params.GetWritableMatrixParam(kShaderMatWorldToShadow) = shadowMatrix;---最后输出到 // shadow matrix
+### 最后输出到 // shadow matrix
 
 ####  即void ForwardShaderRenderLoop::RenderLightShadowMaps(...)
          -----memcpy(shadowCachingData.shadowMatrices, header.outShadowMatrices, sizeof(shadowCachingData.shadowMatrices));
