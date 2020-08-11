@@ -13,8 +13,8 @@
          -----memcpy(shadowCachingData.shadowMatrices, header.outShadowMatrices, sizeof(shadowCachingData.shadowMatrices));
          ------RenderTexture* shadowTex = CollectShadows(...)
                ------SetLightShadowProps(...)
-                      -----    params.GetWritableMatrixParam(kShaderMatWorldToShadow) = shadowMatrix;---即unity_WorldToShadow
+                      -----    params.GetWritableMatrixParam(kShaderMatWorldToShadow) = shadowMatrix;---即_World2Shadow,( unity_WorldToShadow )
                ------SetCascadedShadowShaderParams(...)
-                      -----    params.SetMatrixParam(kShaderMatWorldToShadow1, shadowMatrices[1]);   ---即unity_WorldToShadow[0],[1],[2]
+                      -----    params.SetMatrixParam(kShaderMatWorldToShadow1, shadowMatrices[1]);   ---即unity_World2Shadow1(unity_WorldToShadow[0],[1],[2])
                                params.SetMatrixParam(kShaderMatWorldToShadow2, shadowMatrices[2]);
                                params.SetMatrixParam(kShaderMatWorldToShadow3, shadowMatrices[3]);
