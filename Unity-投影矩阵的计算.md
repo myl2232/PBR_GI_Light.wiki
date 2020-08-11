@@ -1,18 +1,18 @@
-### ShadowCasters---画出每个在投影相机下的对象到ShadowMap，
+### 1. ShadowCasters---画出每个在投影相机下的对象到ShadowMap，
 #### 提前设定了设备ViewMatrix为相机矩阵device.SetViewMatrix(m_Context->m_CurCameraMatrix);
 #### 然后在rendershadowCaster阶段   GraphicsHelper::SetWorldViewAndProjection(device, NULL, &cascade.viewMatrix, &cascade.projMatrix);
 #### 主要过程在 void ForwardShaderRenderLoop::RenderLightShadowMaps(...)
             -------------RenderTexture* RenderShadowMaps(...)
 
-###  PrepareShadowMapsJob---SetupDirectionalLightShadowCamera-----构造lightmatrix
+### 2. PrepareShadowMapsJob---SetupDirectionalLightShadowCamera-----构造lightmatrix
 
-###  PrepareShadowMapsJob---MultiplyMatrices4x4(&texMatrix, &cascade.shadowMatrix, &outShadowMatrices[splitIndex]);---输出到shadowHeader.outShadowMatrices
+### 3. PrepareShadowMapsJob---MultiplyMatrices4x4(&texMatrix, &cascade.shadowMatrix, &outShadowMatrices[splitIndex]);---输出到shadowHeader.outShadowMatrices
 
-###  RenderLightShadowMaps----memcpy(shadowCachingData.shadowMatrices, header.outShadowMatrices, sizeof(shadowCachingData.shadowMatrices));----拷贝到ShadowCache
+### 4. RenderLightShadowMaps----memcpy(shadowCachingData.shadowMatrices, header.outShadowMatrices, sizeof(shadowCachingData.shadowMatrices));----拷贝到ShadowCache
 
-###  RenderLightShadowMaps---- shadowMap.shadowMatrix = shadowCachingData.shadowMatrices[0];
+### 5. RenderLightShadowMaps---- shadowMap.shadowMatrix = shadowCachingData.shadowMatrices[0];
 
-### 最后输出到 // shadow matrix
+### 6. 最后输出到 // shadow matrix
 
 ####  即void ForwardShaderRenderLoop::RenderLightShadowMaps(...)
          -----memcpy(shadowCachingData.shadowMatrices, header.outShadowMatrices, sizeof(shadowCachingData.shadowMatrices));
