@@ -5,6 +5,13 @@
             -------------RenderTexture* RenderShadowMaps(...)
 
 ### 2. PrepareShadowMapsJob---SetupDirectionalLightShadowCamera-----构造lightmatrix
+####  outCascade.shadowMatrix = Multiply(texMatrix, Multiply(outCascade.projMatrix,outCascade.viewMatrix)), 其中 texMatrix ：
+##### texMatrix(0, 0) = 0.5f;
+##### texMatrix(1, 1) = 0.5f;
+##### texMatrix(2, 2) = 0.5f;
+##### texMatrix(0, 3) = 0.5f;
+##### texMatrix(1, 3) = 0.5f;
+##### texMatrix(2, 3) = 0.5f;
 
 ### 3. PrepareShadowMapsJob---MultiplyMatrices4x4(&texMatrix, &cascade.shadowMatrix, &outShadowMatrices[splitIndex]);---输出到shadowHeader.outShadowMatrices
 
