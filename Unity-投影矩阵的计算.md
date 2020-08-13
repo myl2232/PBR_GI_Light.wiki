@@ -4,7 +4,7 @@
 #### 主要过程在 void ForwardShaderRenderLoop::RenderLightShadowMaps(...)
             -------------RenderTexture* RenderShadowMaps(...)
 
-### 2. PrepareShadowMapsJob---SetupDirectionalLightShadowCamera-----构造lightmatrix，用于构建shadowmap所需要的投影矩阵
+### 2. PrepareShadowMapsJob---SetupDirectionalLightShadowCamera-----构造lightmatrix，用于构建shadowmap所需要的投影矩阵，此时的相机已经是主相机了
 ####  outCascade.shadowMatrix = Multiply(texMatrix, Multiply(outCascade.projMatrix,outCascade.viewMatrix)), 其中 texMatrix ：
 ##### texMatrix(0, 0) = 0.5f;
 ##### texMatrix(1, 1) = 0.5f;
